@@ -1,9 +1,9 @@
-// Função serverless da Vercel: recebe as mensagens do site e chama a API da Anthropic.
-// A chave fica só aqui, em variável de ambiente (ANTHROPIC_API_KEY). Nunca vai para o navegador.
+// Função serverless da Vercel: recebe as mensagens do site e chama a API gratuita do Google Gemini.
+// A chave fica só aqui, em variável de ambiente (GEMINI_API_KEY). Nunca vai para o navegador.
 
 const MODELS = {
-  default: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-  fast: process.env.ANTHROPIC_MODEL_FAST || "claude-haiku-5-5",
+  default: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+  fast: process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite",
 };
 const MAX_MESSAGES = 40;
 const MAX_CHARS = 60000;
@@ -23,8 +23,8 @@ function limited(ip) {
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido." });
-  if (!process.env.ANTHROPIC_API_KEY)
-    return res.status(500).json({ error: "O servidor ainda não foi configurado (falta ANTHROPIC_API_KEY)." });
+  if (!process.env.GEMINI_API_KEY)
+    return res.status(500).json({ error: "O servidor ainda não foi configurado (falta GEMINI_API_KEY)." });
 
   const allowed = process.env.ALLOWED_ORIGIN; // opcional, ex.: https://meusite.vercel.app
   if (allowed && req.headers.origin && req.headers.origin !== allowed)
@@ -39,48 +39,54 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Conversa inválida." });
 
   let chars = 0;
-  const clean = [];
+  const contents = [];
   for (const m of msgs) {
     if ((m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string" || !m.content.trim())
       return res.status(400).json({ error: "Mensagem inválida." });
     chars += m.content.length;
-    clean.push({ role: m.role, content: m.content });
+    contents.push({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    });
   }
   if (chars > MAX_CHARS) return res.status(413).json({ error: "Conversa muito longa. Comece um novo chat." });
-  if (clean[clean.length - 1].role !== "user") return res.status(400).json({ error: "Conversa inválida." });
+  if (contents[contents.length - 1].role !== "user") return res.status(400).json({ error: "Conversa inválida." });
 
   const img = body.image;
   if (img) {
     const ok = /^image\/(jpeg|png|webp|gif)$/.test(img.media_type || "") && typeof img.data === "string";
     if (!ok || img.data.length > MAX_IMAGE_B64) return res.status(413).json({ error: "Imagem inválida ou grande demais." });
-    const last = clean[clean.length - 1];
-    last.content = [
-      { type: "image", source: { type: "base64", media_type: img.media_type, data: img.data } },
-      { type: "text", text: last.content },
-    ];
+    const last = contents[contents.length - 1];
+    last.parts.unshift({ inlineData: { mimeType: img.media_type, data: img.data } });
   }
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const model = body.tier === "fast" ? MODELS.fast : MODELS.default;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+    const r = await fetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
       },
       body: JSON.stringify({
-        model: body.tier === "fast" ? MODELS.fast : MODELS.default,
-        max_tokens: 1500,
-        messages: clean,
+        contents,
+        generationConfig: { maxOutputTokens: 4096 },
       }),
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      console.error("Anthropic error", r.status, JSON.stringify(data).slice(0, 500));
+      console.error("Gemini error", r.status, JSON.stringify(data).slice(0, 500));
       const msg = r.status === 429 ? "A IA está muito ocupada agora. Tente de novo em instantes." : "Não consegui falar com a IA agora.";
       return res.status(r.status === 429 ? 429 : 502).json({ error: msg });
     }
-    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const text = parts
+      .filter((p) => typeof p.text === "string" && !p.thought)
+      .map((p) => p.text)
+      .join("\n")
+      .trim();
     return res.status(200).json({ text: text || "(sem resposta)" });
   } catch (e) {
     console.error("Falha de rede", e);
