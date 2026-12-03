@@ -12,6 +12,7 @@ O que foi acrescentado, sem mexer no design nem no funcionamento:
 | Recurso | Como funciona na Vercel |
 |---|---|
 | Chat e análise de fotos | Usa a API da Anthropic pela **sua** chave. **A API é paga por uso** (a Vercel é grátis, a IA não). |
+
 | Ditado / voz ao vivo | Usa o reconhecimento de voz do navegador (funciona bem no Chrom
 e, Edge e Safari; pode não existir no Firefox). O botão do microfone some se o navegador não suportar. |
 | Resposta aparece | De uma vez só (sem o texto "digitando"). |
