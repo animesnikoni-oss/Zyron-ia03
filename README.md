@@ -83,4 +83,4 @@ No projeto da Vercel: Settings → Domains → adicione o domínio e siga as ins
 - **"Não consegui falar com a IA agora"**: chave inválida, sem crédito ou nome de modelo errado. Veja os logs em Deployments → Functions/Logs.
 - **Microfone não aparece**: o navegador não tem reconhecimento de voz (use Chrome/Edge/Safari).
 - **Música com estalos em celular fraco**: o app prepara as faixas em segundo plano; deixe tocar alguns instantes.
-- **Termos da Vercel**: o plano gratuito (Hobby) é para uso pessoal e não comercial; confira as regras atuais antes de usar com fins comerciais..
+- **Termos da Vercel**: o plano gratuito (Hobby) é para uso pessoal e não comercial; confira as regras atuais antes de usar com fins comerciais.
