@@ -4,7 +4,8 @@ Este projeto é o mesmo site da ZYRON IA (visual, mascote, músicas, buraco negr
 O que foi acrescentado, sem mexer no design nem no funcionamento:
 
 - `api/chat.js`: pequeno servidor (função da Vercel) que fala com a IA. **A chave secreta fica só aqui.**
-- um trecho no início do `index.html` que liga o chat, a análise de fotos e o ditado de voz a esse servidor e ao navegador. Dentro do claude.ai ele não faz nada.
+- um trecho no início do `index.html` que liga o chat, a análise de fotos e o ditado de voz a esse servidor e ao navegador. Dentro do claude.ai ele não fa
+- z nada.
 - `vercel.json`, `package.json`, `.env.example` e `.gitignore`.
 
 ## O que muda na versão pública
