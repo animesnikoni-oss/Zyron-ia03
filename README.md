@@ -17,7 +17,8 @@ O que foi acrescentado, sem mexer no design nem no funcionamento:
 | Ditado / voz ao vivo | Usa o reconhecimento de voz do navegador (funciona bem no Chrom
 e, Edge e Safari; pode não existir no Firefox). O botão do microfone some se o navegador não suportar. |
 | Resposta aparece | De uma vez só (sem o texto "digitando"). |
-| Fotos | São reduzidas para até 1280 px antes de enviar (evita estourar o limite de tamanho). |
+| Fotos | São reduzidas para até 1280 px ant
+es de enviar (evita estourar o limite de tamanho). |
 | Contas, histórico, perfil | Continuam salvos **no navegador de cada pessoa** (sem senha, sem servidor). |
 | Música | As seis faixas grandes (Pôr do sol tranquilo, Cidade na madrugada, Flutuando, Mundo aberto, Sexta no mercado e Madrugada estelar) são arquivos MP3 prontos na pasta `audio/`: tocam na hora, sem falhas. **Envie a pasta `audio` junto com os outros arquivos.** |
 | Minhas músicas | Cada pessoa pode adicionar músicas do próprio aparelho na aba Música. Ficam guardadas só no navegador dela. |
